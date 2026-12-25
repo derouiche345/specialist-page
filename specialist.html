@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PsychoPro: منصة الممارسة العيادية</title>
+<meta name="claude:search" content="نموذج أولي لمنصة نفسية للأخصائيين بالعربية والفرنسية والإنجليزية. يضم دورات واختبارات ومقاييس وسجل حالات تجريبي ومكتبة وحساب فاحص ولوحة إدارة، بالأخضر الداكن والتوتي.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#10201a;--mut:#43534b;--g:#12432f;--m:#86244f;--soft:#dfece5;--rose:#f6dde7;--line:#c5d6cd;--a:#12432f;--w:#86244f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1713;--card:#15231d;--ink:#eef6f2;--mut:#b4c6bd;--soft:#1d3529;--rose:#421e2f;--line:#2e4a3d;--a:#8fd1b0;--w:#ffb8d3}}
+:root[data-theme=dark]{--bg:#0d1713;--card:#15231d;--ink:#eef6f2;--mut:#b4c6bd;--soft:#1d3529;--rose:#421e2f;--line:#2e4a3d;--a:#8fd1b0;--w:#ffb8d3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,Tahoma,sans-serif}
+.big{font-size:19px}
+header{background:var(--g);color:#fff;padding:10px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header .row{max-width:1040px;margin:auto}
+.brand{font-size:26px;font-weight:800;color:#fff;text-decoration:none;margin-inline-end:auto}
+.strip{background:var(--m);color:#fff;text-align:center;font-size:13px;padding:4px 10px}
+main,nav{max-width:1040px;margin:auto;padding:12px 16px}
+nav{display:flex;gap:6px;overflow-x:auto}
+button,input,select,textarea,nav a{font:500 15px Tajawal,Tahoma,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;max-width:100%}
+button,nav a{cursor:pointer;white-space:nowrap;text-decoration:none}
+nav a[aria-current],.on{background:var(--g);color:#fff;border-color:var(--g)}
+.b{background:var(--m);color:#fff;border-color:var(--m);font-weight:700}
+textarea,.full{width:100%;margin:4px 0}textarea{min-height:80px}
+:focus-visible{outline:3px solid #d8638f;outline-offset:2px}
+h1{font-size:26px;line-height:1.4;margin:6px 0}h2{color:var(--a);margin:4px 0 10px}h3{font-size:18px;margin:4px 0}p{margin:5px 0}small{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--g);border-radius:10px;padding:14px}
+.card:nth-child(even){border-top-color:var(--m)}
+.door{text-decoration:none;color:var(--ink);background:var(--soft)}.door:nth-child(even){background:var(--rose)}
+.tag{display:inline-block;background:var(--soft);border-radius:5px;padding:0 8px;font-size:13px;margin-inline-end:4px}
+.warn{background:var(--rose);color:var(--w);border-radius:8px;padding:9px 13px;margin:10px 0;font-weight:700}
+progress{width:100%;accent-color:var(--m)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);max-height:88vh}
+dialog::backdrop{background:#0008}fieldset{border:0;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+</head>
+<body>
+<header><div class="row">
+<a class="brand" href="#home">PsychoPro</a>
+<span id="langs"></span>
+<select id="inst"></select>
+<button id="bEx" onclick="location.hash='examiner'"></button>
+<button id="bAd" style="display:none"onclick="location.hash='admin'"></button>
+</div></header>
+<div class="strip" id="strip"></div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<dialog id="dlg"><div id="dbody"></div><p><button id="close" onclick="dlg.close()"></button></p></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),sel=$('#inst');
+const mem={},get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sanad-'+k))??mem[k]??d}catch(e){return mem[k]??d}},set=(k,v)=>{mem[k]=v;try{localStorage.setItem('sanad-'+k,JSON.stringify(v))}catch(e){}};
+let L=get('lang',0),f={tab:'pr',age:'',q:'',spec:'',type:''};
+const t=s=>{const a=String(s).split('|');return a[L]??a[a.length>1?1:0]},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={all:'كل المؤسسات|Tous les établissements|All institutions',pen:'المؤسسة العقابية|Pénitentiaire|Correctional',sch:'المؤسسة المدرسية|Scolaire|School',hea:'الصحة|Santé|Health',child:'الطفولة المسعفة|Enfance assistée|Child welfare'};
+const P={home:'الرئيسية|Accueil|Home',courses:'الدورات التكوينية|Formations|Training courses',tests:'الاختبارات النفسية|Tests psychologiques|Psychological tests',scales:'المقاييس النفسية|Échelles|Rating scales',library:'المكتبة العلمية|Bibliothèque|Library',cases:'سجل الحالة والملاحظات|Dossiers et notes|Case records and notes'};
+const SP={cl:'العيادي|Clinique|Clinical',ed:'التربوي|Éducation|Educational',cr:'الإجرامي|Criminologie|Criminal',wo:'العمل والتنظيم|Travail et organisations|Work and organisational',he:'الصحة|Santé|Health',dv:'النمو|Développement|Developmental'};
+const C=[['pen','الإصغاء العيادي في الوسط العقابي|L’écoute clinique en milieu carcéral|Clinical listening in prisons',12],['sch','صعوبات التعلم والتوجيه|Troubles des apprentissages et orientation|Learning difficulties and guidance',9],['hea','الإعلان عن الخبر الصعب|L’annonce d’une mauvaise nouvelle|Breaking bad news',8],['child','التعلق لدى الأطفال المسعفين|L’attachement chez l’enfant placé|Attachment in children in care',10],['all','أخلاقيات الممارسة النفسية|Déontologie du psychologue|Professional ethics',6]];
+const U=['المفاهيم الأساسية|Notions de base|Core concepts','دراسة حالة تطبيقية|Étude de cas pratique|Practical case study','التقرير والإحالة|Compte rendu et orientation|Reporting and referral'];
+const K='طفل|Enfant|Child',A='راشد|Adulte|Adult';
+const T=[['pr','رسم الرجل|Dessin du bonhomme|Draw-a-Man','Goodenough, 1926',K,'النضج العقلي، مع قراءة إسقاطية حذرة|Maturité intellectuelle, lecture projective prudente|Intellectual maturity, cautious projective reading'],
+['pr','رسم العائلة|Dessin de la famille|Family Drawing','L. Corman',K,'تمثلات العلاقات الأسرية|Représentations des liens familiaux|Views of family relationships'],
+['pr','رورشاخ|Rorschach','H. Rorschach, 1921',K+' / '+A,'تنظيم الشخصية عبر بقع الحبر|Organisation de la personnalité par taches d’encre|Personality organisation through inkblots'],
+['pr','تفهم الموضوع TAT|TAT|Thematic Apperception Test','H. Murray, 1943',A,'سرد قصص حول صور غامضة|Récits à partir d’images ambiguës|Stories told about ambiguous pictures'],
+['pr','تفهم الموضوع للأطفال CAT|CAT pour enfants|Children’s Apperception Test','L. Bellak, 1949',K,'الصراعات والحاجات لدى الطفل|Conflits et besoins de l’enfant|The child’s conflicts and needs'],
+['ob','مقاييس وكسلر|Échelles de Wechsler|Wechsler scales','WPPSI, WISC, WAIS',K+' / '+A,'ذكاء عام ومؤشرات معرفية|Intelligence générale et indices cognitifs|General ability and cognitive indexes'],
+['ob','كولومبيا للنضج العقلي|Échelle de maturité mentale Columbia|Columbia Mental Maturity Scale','CMMS',K,'استدلال دون استجابة لفظية|Raisonnement sans réponse verbale|Reasoning without verbal answers'],
+['ob','مصفوفات رافن|Matrices de Raven|Raven’s Matrices','J. C. Raven',K+' / '+A,'الاستدلال غير اللفظي|Raisonnement non verbal|Non-verbal reasoning'],
+['ob','قائمة مينيسوتا للشخصية|Inventaire du Minnesota|Minnesota inventory','MMPI-3',A,'سمات الشخصية والأعراض|Personnalité et symptômes|Personality and symptoms']];
+const AX='القلق|Anxiété|Anxiety',DP='الاكتئاب|Dépression|Depression',TR='الصدمة|Trauma';
+const E=[[AX,'GAD-7','Spitzer et al., 2006',7],[AX,'BAI','Beck et al., 1988',21],[AX+' + '+DP,'HADS','Zigmond & Snaith, 1983',14],[DP,'PHQ-9','Kroenke et al., 2001',9],[DP,'BDI-II','Beck et al., 1996',21],[TR,'PCL-5','Weathers et al., 2013',20],[TR,'IES-R','Weiss & Marmar, 1997',22]];
+const B=[['b','cl','DSM-5-TR','APA, 2022'],['b','ed','Mind in Society','L. Vygotsky, 1978'],['b','cr','Without Conscience','R. Hare, 1993'],['b','wo','The Truth About Burnout','Maslach & Leiter, 1997'],['b','he','Health Psychology','E. Sarafino'],['b','dv','La psychologie de l’enfant','Piaget & Inhelder, 1966'],['a','cl','The necessary and sufficient conditions of therapeutic personality change','C. Rogers, 1957'],['a','ed','Self-efficacy: toward a unifying theory of behavioral change','A. Bandura, 1977'],['a','cr','Classification for effective rehabilitation','Andrews, Bonta & Hoge, 1990'],['a','wo','Job demands, job decision latitude, and mental strain','R. Karasek, 1979'],['a','he','The need for a new medical model','G. Engel, 1977'],['a','dv','Infant-mother attachment','M. Ainsworth, 1979']];
+const K0=[['H-01','pen',34,'صعوبة في النوم والتكيف|Troubles du sommeil et d’adaptation|Sleep and adjustment difficulties'],['H-02','sch',11,'تراجع دراسي وتشتت|Baisse scolaire et inattention|Falling grades and inattention'],['H-03','hea',52,'قلق مرتبط بمرض مزمن|Anxiété liée à une maladie chronique|Anxiety linked to chronic illness'],['H-04','child',7,'سلوك انسحابي|Repli sur soi|Withdrawn behaviour']];
+const cases=()=>K0.concat(get('cases',[])),courses=()=>C.concat(get('courses',[])),books=()=>B.concat(get('books',[]));
+const log=s=>set('log',[[s,new Date().toLocaleString()],...get('log',[])].slice(0,15));
+const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${t(n)}</option>`).join('');
+const btn=(label,fn,c='b')=>`<button class="${c}" onclick="${fn}">${t(label)}</button>`;
+const card=h=>`<div class="card">${h}</div>`,grid=a=>`<div class="grid">${a.join('')||card(t('لا توجد عناصر|Aucun élément|Nothing here'))}</div>`,warn=s=>`<div class="warn">${t(s)}</div>`,h2=k=>`<h2>${t(k)}</h2>`;
+const fit=x=>sel.value=='all'||x=='all'||x==sel.value;
+const fake='لا تُدخل بيانات حقيقية لأي مريض. هذه نسخة تجريبية غير مشفرة.|N’entrez aucune donnée réelle de patient. Démo non chiffrée.|Never enter real patient data. This demo is not encrypted.';
+const rights='البنود ومفاتيح التصحيح محمية بحقوق النشر ولا تنشرها المنصة. الاستعمال للمؤهلين وبنسخ أصلية مكيفة محلياً.|Items et cotations sont protégés et non publiés. Usage réservé aux praticiens qualifiés, avec des versions originales adaptées localement.|Items and scoring keys are protected and not published. Qualified users only, with original locally adapted editions.';
+const V={
+home:()=>`<h1>${t('فضاء عمل الأخصائي النفساني|Espace de travail du psychologue|The psychologist’s workspace')}</h1><p>${t(I[sel.value])}</p><div class="grid">${Object.keys(P).slice(1).filter(k=>!get('hide',[]).includes(k)).map(k=>`<a class="card door" href="#${k}"><h3>${t(P[k])}</h3></a>`).join('')}</div>`,
+courses:()=>{const p=get('prog',{});return h2(P.courses)+grid(courses().map((c,i)=>fit(c[0])?card(`<span class="tag">${t(I[c[0]])}</span><h3>${esc(t(c[1]))}</h3><small>${c[2]} h</small><progress max="3" value="${p[i]||0}"></progress>${btn('تفاصيل الدورة|Voir la formation|View course',`course(${i})`)}`):'').filter(Boolean))},
+tests:()=>h2(P.tests)+warn(rights)+`<div class="row">${btn('الإسقاطية|Projectifs|Projective',"F('tab','pr')",f.tab=='pr'?'on':'')}${btn('الموضوعية|Objectifs|Objective',"F('tab','ob')",f.tab=='ob'?'on':'')}<select onchange="F('age',this.value)"><option value="">${t('كل الأعمار|Tous les âges|All ages')}</option>${['طفل|Enfant|Child','راشد|Adulte|Adult'].map((a,i)=>`<option value="${i+1}" ${f.age==i+1?'selected':''}>${t(a)}</option>`).join('')}</select></div>`+grid(T.filter(x=>x[0]==f.tab&&(!f.age||x[3].includes(f.age==1?K:A))).map(x=>card(`<h3>${t(x[1])}</h3><span class="tag">${x[3].split(' / ').map(t).join(' / ')}</span><small>${x[2]}</small><p>${t(x[4])}</p>`))),
+scales:()=>h2(P.scales)+warn('المقاييس لا تغني عن التشخيص الإكلينيكي. تحقق من تقنين النسخة المستعملة وشروط استعمالها.|Les échelles ne remplacent pas le diagnostic clinique. Vérifiez la validation et les droits de la version utilisée.|Scales do not replace clinical diagnosis. Check the validation and licence of the version used.')+warn(rights)+`<select onchange="F('type',this.value)"><option value="">${t('كل المجالات|Tous les domaines|All areas')}</option>${[AX,DP,TR].map((x,i)=>`<option value="${i+1}" ${f.type==i+1?'selected':''}>${t(x)}</option>`).join('')}</select> ${btn('نموذج تجريبي|Démonstration|Try the demo','demo()')}`+grid(E.filter(e=>!f.type||e[0].includes([AX,DP,TR][f.type-1])).map(e=>card(`<h3>${e[1]}</h3><span class="tag">${e[0].split(' + ').map(t).join(' + ')}</span><p>${e[3]} ${t('بنداً|items|items')}</p><small>${t('المرجع|Référence|Reference')}: ${e[2]}</small>`))),
+library:()=>h2(P.library)+`<div class="row"><input type="search" placeholder="${t('بحث|Rechercher|Search')}" value="${esc(f.q)}" oninput="f.q=this.value;list()"><select onchange="f.spec=this.value;list()"><option value="">${t('كل التخصصات|Toutes les spécialités|All specialities')}</option>${opts(SP,f.spec)}</select></div><div id="bk"></div>`,
+cases:()=>h2(P.cases)+warn(fake)+btn('إضافة حالة جديدة|Ajouter un nouveau cas|Add a new case','newCase()')+grid(cases().filter(c=>fit(c[1])).map(c=>card(`<h3>${c[0]}</h3><span class="tag">${t(I[c[1]])}</span><small>${t('العمر|Âge|Age')}: ${esc(c[2])}</small><p>${esc(t(c[3]))}</p>${btn('وصف الحالة|Description du cas|Case description',`openCase('${c[0]}')`)}`))),
+examiner:()=>{const p=get('profile',{});return h2('الحساب الشخصي للفاحص|Compte de l’examinateur|Examiner account')+warn('واجهة تجريبية بلا تسجيل دخول. استعمل اسماً مستعاراً.|Interface de démo sans connexion. Utilisez un pseudonyme.|Demo screen with no sign-in. Use a pseudonym.')+card(`<input id="pn" class="full" placeholder="${t('الاسم المستعار|Pseudonyme|Pseudonym')}" value="${esc(p.n||'')}"><input id="ps" class="full" placeholder="${t('التخصص|Spécialité|Speciality')}" value="${esc(p.s||'')}"><select id="pi" class="full">${opts(I,p.i)}</select>${btn('حفظ الملف|Enregistrer|Save profile','saveP()')}`)+`<h3>${t('سجل النشاط|Journal d’activité|Activity log')}</h3>`+grid(get('log',[]).map(l=>card(`${t(l[0])}<br><small>${l[1]}</small>`)))},
+admin:()=>h2('مدير النظام|Administrateur|System admin')+warn('واجهة تجريبية بلا قاعدة بيانات حقيقية ولا حماية. التغييرات تبقى في هذا المتصفح.|Démo sans vraie base de données ni protection. Les changements restent dans ce navigateur.|Demo without a real database or protection. Changes stay in this browser.')+`<div class="grid">${card(`<h3>${t('إدارة الأقسام|Gérer les sections|Manage sections')}</h3>`+Object.keys(P).slice(1).map(k=>`<label class="full" style="display:block"><input type="checkbox" ${get('hide',[]).includes(k)?'':'checked'} onchange="hide('${k}')"> ${t(P[k])}</label>`).join(''))}${card(`<h3>${t('إضافة دورة|Ajouter une formation|Add a course')}</h3><input id="cn" class="full" placeholder="${t('العنوان|Titre|Title')}"><select id="ci" class="full">${opts(I)}</select><input id="ch" class="full" type="number" min="1" value="6">${btn('إضافة|Ajouter|Add','addC()')}`)}${card(`<h3>${t('إضافة كتاب أو مقال|Ajouter un ouvrage ou article|Add a book or article')}</h3><input id="bn" class="full" placeholder="${t('العنوان|Titre|Title')}"><input id="ba" class="full" placeholder="${t('المؤلف|Auteur|Author')}"><select id="bt" class="full">${opts({b:'كتاب|Livre|Book',a:'مقال|Article'})}</select><select id="bs" class="full">${opts(SP)}</select>${btn('إضافة|Ajouter|Add','addB()')}`)}${card(`<h3>${t('إعدادات العرض|Affichage|Display')}</h3>${btn('تكبير أو تصغير الخط|Taille du texte|Text size',"set('big',!get('big'));render()")}`)}</div>`};
+function list(){const q=f.q.toLowerCase(),r=books().filter(b=>(!f.spec||b[1]==f.spec)&&(b[2]+b[3]).toLowerCase().includes(q));$('#bk').innerHTML=[['b','الكتب|Livres|Books'],['a','المقالات|Articles']].map(g=>`<h3>${t(g[1])}</h3>`+grid(r.filter(b=>b[0]==g[0]).map(b=>card(`<span class="tag">${t(SP[b[1]])}</span><h3 dir="auto">${esc(b[2])}</h3><small>${esc(b[3])}</small>`)))).join('')}
+function render(){document.documentElement.lang=['ar','fr','en'][L];document.documentElement.dir=L?'ltr':'rtl';document.body.classList.toggle('big',!!get('big'));
+let p=location.hash.slice(1);if(!V[p]||get('hide',[]).includes(p))p='home';
+$('#langs').innerHTML=['العربية','Français','English'].map((n,i)=>`<button class="${i==L?'b':''}" onclick="L=${i};set('lang',L);dlg.close();render()">${n}</button>`).join(' ');
+sel.innerHTML=opts(I,sel.value||'all');$('#bEx').textContent=t('الحساب الشخصي للفاحص|Compte examinateur|Examiner account');$('#bAd').textContent=t('مدير النظام (Admin)|Admin|Admin');
+$('#strip').textContent=t('نسخة أولية MVP للعرض الأكاديمي، والبيانات تجريبية|Prototype MVP à but académique, données fictives|MVP prototype for academic demonstration, sample data');$('#close').textContent=t('إغلاق|Fermer|Close');
+$('#nav').innerHTML=Object.keys(P).filter(k=>!get('hide',[]).includes(k)).map(k=>`<a href="#${k}" ${k==p?'aria-current="page"':''}>${t(P[k])}</a>`).join('');app.innerHTML=V[p]();if(p=='library')list()}
+function F(k,v){f[k]=v;render()}
+const show=h=>{$('#dbody').innerHTML=h;if(!dlg.open)dlg.showModal()};
+function course(i){const c=courses()[i],v=get('prog',{})[i]||0;show(`<h3>${esc(t(c[1]))}</h3><ol>${U.map((u,j)=>`<li>${t(u)}${j<v?' ✓':''}</li>`).join('')}</ol>${btn(v<3?'إتمام الوحدة التالية|Valider le module suivant|Complete next module':'إعادة الدورة|Recommencer|Restart',`step(${i})`)}`)}
+function step(i){const p=get('prog',{});p[i]=((p[i]||0)+1)%4;set('prog',p);log('تقدم في دورة|Progression dans une formation|Course progress');render();course(i)}
+function openCase(id){const c=cases().find(c=>c[0]==id);show(`<h3>${id}: ${t(I[c[1]])}</h3><p>${t('العمر|Âge|Age')}: ${esc(c[2])}</p><p>${esc(t(c[3]))}</p><p style="white-space:pre-wrap">${esc(c[4]||'')}</p>${warn(fake)}<textarea id="nt" placeholder="${t('ملاحظة جديدة|Nouvelle note|New note')}"></textarea>${btn('حفظ الملاحظة|Enregistrer la note|Save note',`addNote('${id}')`)}${get('notes',[]).filter(n=>n.c==id).map(n=>card(`<small>${esc(n.d)}</small><p style="white-space:pre-wrap">${esc(n.t)}</p>`)).join('')}`)}
+function addNote(c){const v=$('#nt').value.trim();if(!v)return $('#nt').focus();set('notes',[{c,t:v,d:new Date().toLocaleDateString()},...get('notes',[])]);log('إضافة ملاحظة|Note ajoutée|Note added');openCase(c)}
+function newCase(){show(`<h3>${t('حالة التحقت حديثاً|Nouveau cas|Newly admitted case')}</h3>${warn(fake)}<select id="ni" class="full">${opts(I,sel.value=='all'?'pen':sel.value).replace(/<option value="all".*?<\/option>/,'')}</select><input id="na" class="full" type="number" min="1" max="110" placeholder="${t('العمر|Âge|Age')}"><input id="nr" class="full" placeholder="${t('سبب المتابعة|Motif du suivi|Reason for follow-up')}"><textarea id="nd" placeholder="${t('وصف الحالة|Description|Description')}"></textarea>${btn('إضافة الحالة|Ajouter le cas|Add case','saveCase()')}`)}
+function saveCase(){const a=$('#na').value,r=$('#nr').value.trim();if(!a)return $('#na').focus();if(!r)return $('#nr').focus();const n=get('cases',[]),id='H-0'+(5+n.length);set('cases',[...n,[id,$('#ni').value,a,r.replace(/\|/g,'/'),$('#nd').value]]);sel.value='all';log('إضافة حالة|Cas ajouté|Case added');dlg.close();render()}
+function demo(){show(`<h3>${t('نموذج توضيحي غير مقنن|Démo illustrative non validée|Illustrative, unvalidated demo')}</h3>${['أشعر بالتوتر|Je me sens tendu|I feel tense','يصعب علي الاسترخاء|J’ai du mal à me détendre|I find it hard to relax','أجد صعوبة في التركيز|J’ai du mal à me concentrer|I find it hard to concentrate'].map(q=>`<fieldset><legend>${t(q)}</legend><select class="dm">${['أبداً|Jamais|Never','أحياناً|Parfois|Sometimes','غالباً|Souvent|Often'].map((o,i)=>`<option value="${i}">${t(o)}</option>`).join('')}</select></fieldset>`).join('')}${btn('المجموع|Total',"$('#res').textContent=[...document.querySelectorAll('.dm')].reduce((s,e)=>s+ +e.value,0)+' / 6'")} <b id="res"></b>`)}
+function saveP(){set('profile',{n:$('#pn').value,s:$('#ps').value,i:$('#pi').value});log('تحديث الملف المهني|Profil mis à jour|Profile updated');render()}
+function hide(k){const h=get('hide',[]);set('hide',h.includes(k)?h.filter(x=>x!=k):[...h,k]);render()}
+function addC(){const n=$('#cn').value.trim().replace(/\|/g,'/');if(!n)return $('#cn').focus();set('courses',[...get('courses',[]),[$('#ci').value,n,+$('#ch').value||1]]);log('إضافة دورة|Formation ajoutée|Course added');render()}
+function addB(){const n=$('#bn').value.trim();if(!n)return $('#bn').focus();set('books',[...get('books',[]),[$('#bt').value,$('#bs').value,n,$('#ba').value]]);log('إضافة مرجع|Référence ajoutée|Reference added');render()}
+sel.onchange=render;addEventListener('hashchange',()=>{dlg.close();render()});render();
+</script>
+</body>
+</html>
